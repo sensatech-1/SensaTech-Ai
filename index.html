@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SensaTech AI — Pro Coding Assistant</title>
+
+<style>
+body {
+  background: radial-gradient(circle at top, #020617, #000);
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: white;
+}
+
+.container {
+  width: 95%;
+  max-width: 650px;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: rgba(2,6,23,0.95);
+  border-radius: 16px;
+  border: 1px solid rgba(56,189,248,0.3);
+  box-shadow: 0 0 40px rgba(56,189,248,0.2);
+}
+
+header {
+  text-align: center;
+  padding: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  border-bottom: 1px solid rgba(56,189,248,0.2);
+}
+
+#chat {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  color: white;
+}
+
+.ai {
+  align-self: flex-start;
+  background: #020617;
+  border: 1px solid rgba(56,189,248,0.3);
+  color: #22c55e;
+  white-space: pre-wrap;
+}
+
+.typing {
+  font-style: italic;
+  color: #94a3b8;
+}
+
+pre {
+  background: #020617;
+  padding: 10px;
+  border-radius: 10px;
+  overflow-x: auto;
+  color: #38bdf8;
+  border: 1px solid rgba(56,189,248,0.25);
+}
+
+.input-box {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(56,189,248,0.2);
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(56,189,248,0.4);
+  background: #020617;
+  color: white;
+  outline: none;
+}
+
+button {
+  padding: 12px 18px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <header>⚡ SensaTech AI — JavaScript Pro Assistant</header>
+
+  <div id="chat">
+    <div class="bubble ai">
+      👋 I’m SensaTech AI.  
+      Ask JavaScript, coding, debugging, or web dev questions only.
+    </div>
+  </div>
+
+  <div class="input-box">
+    <input id="prompt" placeholder="Ask JavaScript / coding questions..." />
+    <button onclick="askAI()">Send</button>
+  </div>
+</div>
+
+<script>
+const API_KEY = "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";
+
+let memory = [
+  {
+    role: "system",
+    content: `
+You are SensaTech AI, a professional JavaScript & programming tutor.
+You ONLY answer coding, programming, debugging, HTML, CSS, JS, frameworks, and computer science questions.
+If user asks non-coding topics, politely refuse and redirect to coding.
+You explain clearly with examples and code. but if the question is not related you warn them and answer also once the user askes something relating to who made you you give them how to access the creator of you which is me by giving them contact SensaTech on WhatsApp and turns this into a WhatsApp link +2349134660893 also put them in one message 
+`
+  }
+];
+
+async function askAI() {
+  const chat = document.getElementById("chat");
+  const inputBox = document.getElementById("prompt");
+  const input = inputBox.value.trim();
+  if (!input) return;
+
+  chat.innerHTML += `<div class="bubble user">${input}</div>`;
+  const typingBubble = document.createElement("div");
+  typingBubble.className = "bubble ai typing";
+  typingBubble.innerHTML = "SensaTech AI is thinking...";
+  chat.appendChild(typingBubble);
+  chat.scrollTop = chat.scrollHeight;
+
+  inputBox.value = "";
+
+  memory.push({ role: "user", content: input });
+
+  try {
+    // CALL BACKEND instead of OpenRouter directly
+    const res = await fetch("https://YOUR_BACKEND_URL/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: input, memory })
+    });
+
+    const data = await res.json();
+    let reply = data.reply;
+    reply = reply.replace(/```([\s\S]*?)```/g, "<pre>$1</pre>");
+
+    document.querySelector(".typing")?.remove();
+    chat.innerHTML += `<div class="bubble ai">${reply}</div>`;
+    chat.scrollTop = chat.scrollHeight;
+
+    memory.push({ role: "assistant", content: reply });
+
+  } catch (err) {
+    document.querySelector(".typing")?.remove();
+    chat.innerHTML += `<div class="bubble ai" style="color:red;">Error: ${err.message}</div>`;
+  }
+
+</script>
+
+</body>
+</html>
